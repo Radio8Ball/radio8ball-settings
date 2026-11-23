@@ -1,0 +1,33 @@
+# Choose which podcast episode the Radio8Ball app plays first.
+# Actions tab -> "Pin episode" -> Run workflow -> type an episode number (or "newest").
+name: Pin episode
+
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: Episode number to pin (e.g. 618), or "newest"
+        required: true
+        default: newest
+
+permissions:
+  contents: write
+
+jobs:
+  pin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look up the episode and write pinned.json
+        env:
+          EPISODE: ${{ inputs.episode }}
+        run: python3 scripts/pin_episode.py "$EPISODE" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save
+        run: |
+          git config user.name "Pin episode"
+          git config user.email "pin-episode@users.noreply.github.com"
+          git add pinned.json
+          git diff --cached --quiet && { echo "Already pinned."; exit 0; }
+          git commit -m "Pin episode ${{ inputs.episode }}"
+          git push
