@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Radio8Ball</title>
+<meta name="description" content="A song from the Radio8Ball app, the pop oracle radio.">
+<meta name="apple-itunes-app" content="app-id=1326738822">
+<meta property="og:title" content="A song from Radio8Ball">
+<meta property="og:description" content="Listen on Radio8Ball, the pop oracle radio.">
+<meta property="og:image" content="https://listen.radio8ballapi.com/img/icon.png">
+<link rel="icon" href="/img/icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --card: rgba(255,255,255,.78);
+    --violet: #7d6aa3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(160deg, #bfc4ea 0%, #a39cc9 45%, #7d6aa3 100%) fixed;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  main {
+    width: 100%; max-width: 420px; background: var(--card);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-radius: 22px; padding: 22px 22px 26px; box-shadow: 0 18px 50px rgba(40,25,80,.25);
+    text-align: center;
+  }
+  .brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 18px;
+           font-weight: 800; letter-spacing: .02em; font-size: 18px; text-decoration: none; color: var(--ink); }
+  .brand img { width: 34px; height: 34px; border-radius: 8px; }
+  .art { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 16px; background: #222; display: block; }
+  h1 { font-size: 23px; line-height: 1.2; margin: 18px 0 4px; overflow-wrap: anywhere; }
+  .artist { color: var(--muted); margin: 0 0 18px; overflow-wrap: anywhere; }
+  audio { width: 100%; margin: 0 0 18px; }
+  .note { color: var(--muted); font-size: 15px; margin: 0 0 18px; }
+  .buttons { display: grid; gap: 10px; }
+  .btn { display: block; padding: 14px 16px; border-radius: 999px; font-weight: 700; font-size: 16px;
+         text-decoration: none; border: 2px solid var(--ink); }
+  .btn.primary { background: var(--ink); color: #fff; }
+  .btn.secondary { background: transparent; color: var(--ink); }
+  .btn:active { transform: scale(.98); }
+  .small { margin-top: 16px; font-size: 13px; color: var(--muted); }
+  .small a { color: inherit; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="https://apps.apple.com/us/app/radio8ball/id1326738822">
+    <img src="/img/icon.png" alt=""> Radio8Ball
+  </a>
+
+  <div id="song" class="hidden">
+    <img id="art" class="art" src="/img/art.png" alt="">
+    <h1 id="title"></h1>
+    <p id="artist" class="artist"></p>
+
+    <!-- Free songs: play right here -->
+    <audio id="player" class="hidden" controls preload="metadata"></audio>
+
+    <!-- Songs for sale: listen or buy in the app -->
+    <p id="forSale" class="note hidden">This song is for sale in the Radio8Ball app.</p>
+
+    <div class="buttons">
+      <a id="listenInApp" class="btn primary" href="#">Listen in the app</a>
+      <a id="buyInApp" class="btn secondary hidden" href="#">Buy in the app</a>
+      <a id="getApp" class="btn secondary" href="https://apps.apple.com/us/app/radio8ball/id1326738822">Get the Radio8Ball app</a>
+    </div>
+  </div>
+
+  <div id="missing" class="hidden">
+    <img class="art" src="/img/art.png" alt="">
+    <h1>Radio8Ball</h1>
+    <p class="artist">Ask the pop oracle a question and a song answers.</p>
+    <div class="buttons">
+      <a class="btn primary" href="https://apps.apple.com/us/app/radio8ball/id1326738822">Get the Radio8Ball app</a>
+    </div>
+  </div>
+
+  <p class="small">Radio8Ball, the pop oracle radio, hosted by Andras Jones.</p>
+</main>
+
+<script>
+(function () {
+  var APP_STORE = "https://apps.apple.com/us/app/radio8ball/id1326738822";
+  var params = new URLSearchParams(location.search);
+
+  function decodeBase64url(s) {
+    try {
+      s = s.replace(/-/g, "+").replace(/_/g, "/");
+      while (s.length % 4) s += "=";
+      var bytes = atob(s);
+      var arr = new Uint8Array(bytes.length);
+      for (var i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
+      return new TextDecoder().decode(arr);
+    } catch (e) { return ""; }
+  }
+  function httpsOnly(u) {
+    try { var url = new URL(u); return url.protocol === "https:" ? url.href : ""; } catch (e) { return ""; }
+  }
+  function show(el, on) { el.classList.toggle("hidden", !on); }
+  function $(id) { return document.getElementById(id); }
+
+  var audio = httpsOnly(decodeBase64url(params.get("s") || ""));
+  if (!audio) { show($("missing"), true); return; }
+
+  var title = params.get("t") || "A song from Radio8Ball";
+  var artist = params.get("a") || "";
+  var forSale = params.get("p") === "1";
+  var image = httpsOnly(params.get("i") || "");
+
+  document.title = title + (artist ? " by " + artist : "") + " | Radio8Ball";
+  $("title").textContent = title;
+  $("artist").textContent = artist;
+  if (image) {
+    $("art").src = image;
+    $("art").onerror = function () { this.onerror = null; this.src = "/img/art.png"; };
+  }
+  show($("song"), true);
+
+  // The app link carries the same details as this page's address.
+  var appLink = "radio8ball://song" + location.search;
+  var buyLink = appLink + (location.search ? "&" : "?") + "buy=1";
+
+  if (forSale) {
+    show($("forSale"), true);
+    show($("buyInApp"), true);
+  } else {
+    var player = $("player");
+    player.src = audio;
+    show(player, true);
+  }
+
+  // Try to open the app; if it isn't installed the page is still showing after a moment,
+  // so go to the App Store instead.
+  function openApp(link) {
+    return function (e) {
+      e.preventDefault();
+      var left = false;
+      function onHide() { left = true; }
+      document.addEventListener("visibilitychange", onHide, { once: true });
+      window.addEventListener("pagehide", onHide, { once: true });
+      setTimeout(function () {
+        if (!left && !document.hidden) location.href = APP_STORE;
+      }, 1600);
+      location.href = link;
+    };
+  }
+  $("listenInApp").addEventListener("click", openApp(appLink));
+  $("buyInApp").addEventListener("click", openApp(buyLink));
+})();
+</script>
+</body>
+</html>

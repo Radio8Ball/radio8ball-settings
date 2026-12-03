@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["K6N2HF246X.com.andrasjones.Radio8Ball"],
+        "components": [{ "/": "/song/*", "comment": "Shared song links open the app" }],
+        "appID": "K6N2HF246X.com.andrasjones.Radio8Ball",
+        "paths": ["/song/*"]
+      }
+    ]
+  }
+}
